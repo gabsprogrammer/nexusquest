@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  
+  hero      Hero?
+  transactions Transaction[]
+}
+
+model Hero {
+  id        Int      @id @default(autoincrement())
+  name      String
+  level     Int      @default(1)
+  xp        Int      @default(0)
+  gold      Int      @default(0)
+  gems      Int      @default(0)
+  hp        Int      @default(100)
+  maxHp     Int      @default(100)
+  attack    Int      @default(10)
+  defense   Int      @default(5)
+  userId    Int      @unique
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Monster {
+  id        Int      @id @default(autoincrement())
+  name      String
+  level     Int      @default(1)
+  hp        Int      @default(50)
+  attack    Int      @default(5)
+  xpReward  Int      @default(10)
+  goldReward Int     @default(5)
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  amount    Int      // Cents
+  gemsAdded Int
+  status    String   // PENDING, COMPLETED, FAILED
+  stripeId  String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
